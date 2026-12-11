@@ -1,0 +1,6 @@
+{
+  "name": "ZAPLOCAL DRIVER",
+  "description": "24/7 Delivery Partner Management System for the Zaplocal hyperlocal e-commerce ecosystem.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
