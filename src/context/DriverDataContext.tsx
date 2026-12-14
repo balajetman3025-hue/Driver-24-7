@@ -1,5 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getSupabaseClient } from '../lib/supabase';
+import {
+  driverApiRequest,
+  getDriverApiToken,
+  subscribeToDriverRealtime,
+  type BackendDriverOrder,
+} from '../lib/api';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import type {
@@ -82,6 +88,52 @@ interface DriverDataContextValue {
 }
 
 const DriverDataContext = createContext<DriverDataContextValue | undefined>(undefined);
+
+function mapBackendOrderToAssignment(o: BackendDriverOrder): DeliveryAssignment {
+  const statusMap: Record<string, DeliveryAssignment['status']> = {
+    ready_for_pickup: 'pending_acceptance',
+    driver_assigned: 'assigned',
+    reached_shop: 'arrived_at_store',
+    picked_up: 'picked_up',
+    out_for_delivery: 'in_transit',
+    reached_customer: 'in_transit',
+    delivered: 'delivered',
+    cancelled: 'cancelled',
+    rejected: 'rejected',
+  };
+  return {
+    id: o.id,
+    order_id: o.id,
+    store_id: o.shop_id,
+    driver_id: o.driver_id ?? null,
+    status: statusMap[o.order_status] ?? 'pending_acceptance',
+    pickup_store_name: o.shop_name || 'Cafe 24/7 Store',
+    pickup_address: o.shop_address || '',
+    pickup_lat: o.shop_lat != null ? Number(o.shop_lat) : null,
+    pickup_lng: o.shop_lng != null ? Number(o.shop_lng) : null,
+    customer_name: o.customer_name || 'Customer',
+    customer_phone_masked: o.customer_phone || null,
+    delivery_address: o.delivery_address,
+    delivery_lat: o.delivery_lat != null ? Number(o.delivery_lat) : null,
+    delivery_lng: o.delivery_lng != null ? Number(o.delivery_lng) : null,
+    distance_km: 1.5,
+    estimated_minutes: o.eta_mins ?? 12,
+    delivery_fee: Number(o.delivery_fee) || 45,
+    payment_method: o.payment_method || 'UPI',
+    special_instructions: o.items?.map((i) => `${i.quantity}x ${i.product_name}`).join(', ') || '',
+    offer_expires_at: null,
+    accepted_at: o.driver_id ? o.updated_at : null,
+    arrived_store_at: null,
+    picked_up_at: null,
+    started_delivery_at: null,
+    delivered_at: o.order_status === 'delivered' ? o.updated_at : null,
+    cancelled_at: null,
+    cancellation_reason: null,
+    customer_rating: null,
+    created_at: o.created_at,
+    updated_at: o.updated_at,
+  };
+}
 
 export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, profile } = useAuth();
@@ -226,17 +278,45 @@ export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         });
       }
 
-      setAvailableOrders((openOrdersRes.data as DeliveryAssignment[] | null) ?? []);
-
+      const supaOpen = (openOrdersRes.data as DeliveryAssignment[] | null) ?? [];
       const myOrders = (myOrdersRes.data as DeliveryAssignment[] | null) ?? [];
-      const active =
+      const supaActive =
         myOrders.find((o) =>
           ['assigned', 'arrived_at_store', 'picked_up', 'in_transit'].includes(o.status)
         ) ?? null;
-      setActiveAssignment(active);
-      setDeliveryHistory(
-        myOrders.filter((o) => ['delivered', 'cancelled', 'rejected'].includes(o.status))
-      );
+      const supaHistory = myOrders.filter((o) => ['delivered', 'cancelled', 'rejected'].includes(o.status));
+
+      // Fallback / merge with shared Render backend (/api/driver/deliveries) if Supabase delivery tables are empty
+      let resolvedOpen = supaOpen;
+      let resolvedActive = supaActive;
+      let resolvedHistory = supaHistory;
+
+      if (getDriverApiToken() && (openOrdersRes.error || (supaOpen.length === 0 && !supaActive))) {
+        try {
+          const apiData = await driverApiRequest<{
+            assigned?: BackendDriverOrder[];
+            available_requests?: BackendDriverOrder[];
+            completed?: BackendDriverOrder[];
+          }>('/driver/deliveries');
+          if (apiData.available_requests?.length) {
+            resolvedOpen = apiData.available_requests.map(mapBackendOrderToAssignment);
+          }
+          if (!resolvedActive && apiData.assigned?.length) {
+            resolvedActive = mapBackendOrderToAssignment(apiData.assigned[0]);
+          }
+          if (resolvedHistory.length === 0 && apiData.completed?.length) {
+            resolvedHistory = apiData.completed.map(mapBackendOrderToAssignment);
+          }
+        } catch {
+          // Keep Supabase result if Render driver profile is not registered yet
+        }
+      }
+
+      setAvailableOrders(resolvedOpen);
+      setActiveAssignment(resolvedActive);
+      setDeliveryHistory(resolvedHistory);
+
+      const active = resolvedActive;
 
       if (active) {
         const { data: evData } = await client
@@ -306,7 +386,12 @@ export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       )
       .subscribe();
 
+    const unsubscribeBackend = subscribeToDriverRealtime(() => {
+      void refreshAllData();
+    });
+
     return () => {
+      unsubscribeBackend();
       void client.removeChannel(channel);
     };
   }, [browserPushEnabled, refreshAllData, showToast, user?.id]);
@@ -346,7 +431,7 @@ export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         };
         setCurrentLocation(point);
 
-        // Throttle Supabase location writes to once every 10 seconds while online
+        // Throttle Supabase & Render API location writes to once every 10 seconds while online
         const now = Date.now();
         const client = getSupabaseClient();
         if (client && user?.id && now - lastGpsUploadRef.current > 10000) {
@@ -360,6 +445,12 @@ export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             speed_mps: point.speed_mps,
             accuracy_meters: point.accuracy_meters,
           });
+          if (getDriverApiToken() && activeAssignment && activeAssignment.id === activeAssignment.order_id) {
+            void driverApiRequest(`/driver/deliveries/${activeAssignment.id}/location`, {
+              method: 'POST',
+              body: JSON.stringify({ lat: point.latitude, lng: point.longitude }),
+            }).catch(() => {});
+          }
         }
       },
       (err) => {
@@ -459,6 +550,14 @@ export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const acceptOrder = async (assignmentId: string) => {
+    const isBackendOrder = availableOrders.some((o) => o.id === assignmentId && o.id === o.order_id);
+    if (isBackendOrder && getDriverApiToken()) {
+      await driverApiRequest(`/driver/deliveries/${assignmentId}/claim`, { method: 'POST' });
+      await refreshAllData();
+      showToast('Order Accepted', 'Proceed to the pickup store to collect the package.', 'success');
+      return;
+    }
+
     const client = getSupabaseClient();
     if (!client) throw new Error('Supabase is not configured.');
 
@@ -491,8 +590,29 @@ export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     nextStatus: 'arrived_at_store' | 'picked_up' | 'in_transit' | 'delivered' | 'cancelled',
     notes?: string
   ) => {
+    if (!activeAssignment) throw new Error('No active delivery found.');
+
+    if (activeAssignment.id === activeAssignment.order_id && getDriverApiToken()) {
+      const statusMap: Record<string, string> = {
+        arrived_at_store: 'reached_shop',
+        picked_up: 'picked_up',
+        in_transit: 'out_for_delivery',
+        delivered: 'delivered',
+      };
+      const backendStatus = statusMap[nextStatus];
+      if (backendStatus) {
+        await driverApiRequest(`/driver/deliveries/${activeAssignment.id}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: backendStatus }),
+        });
+        await refreshAllData();
+        showToast('Status Updated', `Delivery marked as ${nextStatus.replace(/_/g, ' ')}.`, 'success');
+        return;
+      }
+    }
+
     const client = getSupabaseClient();
-    if (!client || !activeAssignment) throw new Error('No active delivery found.');
+    if (!client) throw new Error('No active delivery found.');
 
     const { error } = await client.rpc('transition_delivery_status', {
       p_assignment_id: activeAssignment.id,

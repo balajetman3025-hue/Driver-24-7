@@ -28,6 +28,7 @@ import { useDriverData } from '../context/DriverDataContext';
 import { useToast } from '../context/ToastContext';
 import { PWAInstallButton } from './PWAInstallButton';
 import { StatusIndicator } from './StatusIndicator';
+import { CUSTOMER_PORTAL_URL, OWNER_PORTAL_URL } from '../lib/api';
 
 const SIDEBAR_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -172,7 +173,7 @@ export const DashboardLayout: React.FC = () => {
         <div className="p-4 border-t border-[#E8E5F3] dark:border-[#2A2442] space-y-3">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <a
-              href="https://zaplocal.vercel.app/"
+              href={CUSTOMER_PORTAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 hover:text-purple-700 dark:hover:text-purple-300"
@@ -182,7 +183,7 @@ export const DashboardLayout: React.FC = () => {
             </a>
             <span aria-hidden="true">·</span>
             <a
-              href="https://zaplocalowner.vercel.app/"
+              href={OWNER_PORTAL_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 hover:text-purple-700 dark:hover:text-purple-300"

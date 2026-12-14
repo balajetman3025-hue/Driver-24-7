@@ -80,7 +80,7 @@ export const SupabaseSetupCard: React.FC<{ compact?: boolean }> = ({ compact = f
           </div>
           <div>
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
-              Shared Zaplocal Supabase Connection &amp; Schema Inspector
+              Shared Cafe 24/7 Supabase Connection &amp; Schema Inspector
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Connect the exact same Supabase project powering{' '}

@@ -2,6 +2,8 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import type { SchemaInspectionResult } from '../types/driver';
 
 const CONFIG_STORAGE_KEY = 'zaplocal_driver_supabase_config_v1';
+const DEFAULT_SUPABASE_URL = 'https://ggryvhtcgdfwiwztdkpa.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_WMCLvsijT2aakkv3TP9vsQ_xUWYAPxV';
 
 interface StoredSupabaseConfig {
   url: string;
@@ -51,7 +53,7 @@ export function getSupabaseCredentials(): { url: string; anonKey: string; source
     // Ignore storage parse failure
   }
 
-  return { url: '', anonKey: '', source: 'none' };
+  return { url: DEFAULT_SUPABASE_URL, anonKey: DEFAULT_SUPABASE_ANON_KEY, source: 'env' };
 }
 
 export function isSupabaseConfigured(): boolean {

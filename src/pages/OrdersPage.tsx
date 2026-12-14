@@ -64,7 +64,7 @@ export const OrdersPage: React.FC = () => {
             Available Deliveries
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Orders confirmed as ready by Zaplocal store owners. First approved driver to accept locks the delivery atomically.
+            Orders confirmed as ready by Cafe 24/7 store owners. First approved driver to accept locks the delivery atomically.
           </p>
         </div>
         <button

@@ -114,7 +114,7 @@ export const LandingPage: React.FC = () => {
             <div className="h-full min-h-[300px] rounded-2xl overflow-hidden border border-[#E8E5F3] dark:border-[#2A2442] bg-purple-950 relative">
               <img
                 src="/src/assets/images/hero_driver_delivery_1796996813206.jpg"
-                alt="Zaplocal delivery partner riding an electric scooter at twilight"
+                alt="Cafe 24/7 delivery partner riding an electric scooter at twilight"
                 referrerPolicy="no-referrer"
                 className="w-full h-full lg:h-full object-cover"
               />
@@ -124,7 +124,7 @@ export const LandingPage: React.FC = () => {
                     Powering every delivery, day and night
                   </p>
                   <p className="mt-1 text-base font-semibold">
-                    Synchronized dispatch with local Zaplocal merchants
+                    Synchronized dispatch with local Cafe 24/7 stores
                   </p>
                 </div>
               </div>
@@ -137,7 +137,7 @@ export const LandingPage: React.FC = () => {
       <section id="ecosystem" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 border-t border-[#E8E5F3] dark:border-[#2A2442]">
         <div className="max-w-2xl">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
-            01. Connected across all three Zaplocal platforms
+            01. Connected across all three Cafe 24/7 platforms
           </h2>
           <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">
             Every delivery flows through a single shared backend—preventing duplicate dispatches and keeping store owners and customers updated at every handoff.

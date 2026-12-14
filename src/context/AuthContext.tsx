@@ -5,6 +5,7 @@ import {
   isSupabaseConfigured,
   inspectSupabaseSchema,
 } from '../lib/supabase';
+import { exchangeDriverSupabaseToken, setDriverApiToken } from '../lib/api';
 import type {
   DriverDocument,
   DriverProfile,
@@ -105,6 +106,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!mounted) return;
       setSession(data.session ?? null);
       setUser(data.session?.user ?? null);
+      if (data.session?.access_token) {
+        void exchangeDriverSupabaseToken(data.session.access_token);
+      }
       if (data.session?.user?.id) {
         await fetchDriverRecords(data.session.user.id);
       }
@@ -114,9 +118,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const { data: listener } = client.auth.onAuthStateChange(async (_event, nextSession) => {
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
+      if (nextSession?.access_token) {
+        void exchangeDriverSupabaseToken(nextSession.access_token);
+      }
       if (nextSession?.user?.id) {
         await fetchDriverRecords(nextSession.user.id);
       } else {
+        setDriverApiToken(null);
         setProfile(null);
         setDocuments([]);
       }
@@ -302,6 +310,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         .eq('driver_id', user.id);
     }
     await client.auth.signOut();
+    setDriverApiToken(null);
     setProfile(null);
     setDocuments([]);
   };

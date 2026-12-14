@@ -58,6 +58,12 @@ export const ActiveDeliveryPage: React.FC = () => {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
+  const openAppleMapsNav = (address: string, lat?: number | null, lng?: number | null) => {
+    const dest = lat != null && lng != null ? `${lat},${lng}` : encodeURIComponent(address);
+    const url = `https://maps.apple.com/?daddr=${dest}&dirflg=d`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   const executeTransition = async () => {
     if (!pendingAction) return;
     setSubmitting(true);
@@ -134,21 +140,38 @@ export const ActiveDeliveryPage: React.FC = () => {
                 {activeAssignment.pickup_address}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                openGoogleMapsNav(
-                  activeAssignment.pickup_address,
-                  activeAssignment.pickup_lat,
-                  activeAssignment.pickup_lng
-                )
-              }
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8E5F3] dark:border-[#2A2442] bg-white dark:bg-[#171426] text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#221D38] cursor-pointer"
-            >
-              <Navigation className="h-4 w-4 text-orange-600" />
-              <span>Navigate to Store</span>
-              <ExternalLink className="h-3 w-3" />
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  openAppleMapsNav(
+                    activeAssignment.pickup_address,
+                    activeAssignment.pickup_lat,
+                    activeAssignment.pickup_lng
+                  )
+                }
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer px-2"
+              >
+                <Navigation className="h-3.5 w-3.5" />
+                <span>Apple Maps</span>
+                <ExternalLink className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  openGoogleMapsNav(
+                    activeAssignment.pickup_address,
+                    activeAssignment.pickup_lat,
+                    activeAssignment.pickup_lng
+                  )
+                }
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8E5F3] dark:border-[#2A2442] bg-white dark:bg-[#171426] text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#221D38] cursor-pointer px-2"
+              >
+                <Navigation className="h-3.5 w-3.5 text-orange-600" />
+                <span>Google Maps</span>
+                <ExternalLink className="h-3 w-3" />
+              </button>
+            </div>
           </div>
 
           <div className="rounded-xl bg-[#F7F6FB] dark:bg-[#0D0B16] p-4 flex flex-col justify-between gap-3">
@@ -163,21 +186,38 @@ export const ActiveDeliveryPage: React.FC = () => {
                 {activeAssignment.delivery_address}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                openGoogleMapsNav(
-                  activeAssignment.delivery_address,
-                  activeAssignment.delivery_lat,
-                  activeAssignment.delivery_lng
-                )
-              }
-              className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#E8E5F3] dark:border-[#2A2442] bg-white dark:bg-[#171426] text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#221D38] cursor-pointer"
-            >
-              <Navigation className="h-4 w-4 text-emerald-700" />
-              <span>Navigate to Customer</span>
-              <ExternalLink className="h-3 w-3" />
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  openAppleMapsNav(
+                    activeAssignment.delivery_address,
+                    activeAssignment.delivery_lat,
+                    activeAssignment.delivery_lng
+                  )
+                }
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer px-2"
+              >
+                <Navigation className="h-3.5 w-3.5" />
+                <span>Apple Maps</span>
+                <ExternalLink className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  openGoogleMapsNav(
+                    activeAssignment.delivery_address,
+                    activeAssignment.delivery_lat,
+                    activeAssignment.delivery_lng
+                  )
+                }
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E8E5F3] dark:border-[#2A2442] bg-white dark:bg-[#171426] text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#221D38] cursor-pointer px-2"
+              >
+                <Navigation className="h-3.5 w-3.5 text-emerald-700" />
+                <span>Google Maps</span>
+                <ExternalLink className="h-3 w-3" />
+              </button>
+            </div>
           </div>
         </div>
 

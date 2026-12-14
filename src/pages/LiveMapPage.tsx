@@ -77,7 +77,7 @@ export const LiveMapPage: React.FC = () => {
                 ? `${activeAssignment.distance_km} km · ~${activeAssignment.estimated_minutes} min`
                 : 'No active route'}
           </p>
-          <p className="mt-0.5 text-[11px] text-slate-500">Computed via Google Routes API</p>
+          <p className="mt-0.5 text-[11px] text-slate-500">Computed via Live Road Routing</p>
         </div>
 
         <div className="rounded-2xl bg-white dark:bg-[#171426] border border-[#E8E5F3] dark:border-[#2A2442] p-4 flex items-center justify-between gap-3">
@@ -88,15 +88,34 @@ export const LiveMapPage: React.FC = () => {
             </p>
           </div>
           {activeAssignment && (
-            <a
-              href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(activeAssignment.delivery_address)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-purple-700 px-3 text-xs font-semibold text-white"
-            >
-              <Navigation className="h-3.5 w-3.5" />
-              <span>Maps</span>
-            </a>
+            <div className="flex items-center gap-1.5">
+              <a
+                href={`https://maps.apple.com/?daddr=${
+                  activeAssignment.delivery_lat != null && activeAssignment.delivery_lng != null
+                    ? `${activeAssignment.delivery_lat},${activeAssignment.delivery_lng}`
+                    : encodeURIComponent(activeAssignment.delivery_address)
+                }&dirflg=d`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 px-3 text-xs font-semibold text-white"
+              >
+                <Navigation className="h-3.5 w-3.5" />
+                <span>Apple Maps</span>
+              </a>
+              <a
+                href={`https://www.google.com/maps/dir/?api=1&destination=${
+                  activeAssignment.delivery_lat != null && activeAssignment.delivery_lng != null
+                    ? `${activeAssignment.delivery_lat},${activeAssignment.delivery_lng}`
+                    : encodeURIComponent(activeAssignment.delivery_address)
+                }`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[40px] inline-flex items-center gap-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 px-3 text-xs font-semibold text-white"
+              >
+                <Navigation className="h-3.5 w-3.5" />
+                <span>Google</span>
+              </a>
+            </div>
           )}
         </div>
       </div>
