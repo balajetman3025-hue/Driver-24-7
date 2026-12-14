@@ -3,11 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Mail, Smartphone, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { SupabaseSetupCard } from '../components/SupabaseSetupCard';
 
 export const LoginPage: React.FC = () => {
   const {
-    configured,
     signInWithEmail,
     sendMobileOtp,
     verifyMobileOtp,
@@ -99,8 +97,6 @@ export const LoginPage: React.FC = () => {
           </Link>
         </div>
 
-        {!configured && <SupabaseSetupCard compact />}
-
         <div className="rounded-2xl bg-white dark:bg-[#171426] border border-[#E8E5F3] dark:border-[#2A2442] p-6 sm:p-8">
           <h1 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
             Sign in to Cafe 24/7 Driver
@@ -177,7 +173,7 @@ export const LoginPage: React.FC = () => {
               </div>
               <button
                 type="submit"
-                disabled={loading || !configured}
+                disabled={loading}
                 className="w-full min-h-[48px] rounded-xl bg-purple-700 hover:bg-purple-800 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
               >
                 {loading ? 'Signing in...' : 'Sign In'}
@@ -225,7 +221,7 @@ export const LoginPage: React.FC = () => {
               )}
               <button
                 type="submit"
-                disabled={loading || !configured}
+                disabled={loading}
                 className="w-full min-h-[48px] rounded-xl bg-purple-700 hover:bg-purple-800 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
               >
                 {loading ? 'Processing...' : otpSent ? 'Verify & Sign In' : 'Send SMS OTP'}
@@ -248,7 +244,7 @@ export const LoginPage: React.FC = () => {
               </div>
               <button
                 type="submit"
-                disabled={loading || !configured}
+                disabled={loading}
                 className="w-full min-h-[48px] rounded-xl bg-purple-700 hover:bg-purple-800 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
               >
                 {loading ? 'Sending...' : 'Send Password Reset Link'}

@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Upload, FileCheck2, AlertTriangle, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { SupabaseSetupCard } from '../components/SupabaseSetupCard';
 import type { DocumentType } from '../types/driver';
 
 const REQUIRED_DOCS: Array<{
@@ -38,7 +37,7 @@ const REQUIRED_DOCS: Array<{
 ];
 
 export const VerificationPage: React.FC = () => {
-  const { configured, user, profile, documents, uploadVerificationDocument } = useAuth();
+  const { user, profile, documents, uploadVerificationDocument } = useAuth();
   const { showToast } = useToast();
   const [uploadingType, setUploadingType] = useState<DocumentType | null>(null);
 
@@ -54,14 +53,6 @@ export const VerificationPage: React.FC = () => {
       setUploadingType(null);
     }
   };
-
-  if (!configured) {
-    return (
-      <div className="space-y-6">
-        <SupabaseSetupCard />
-      </div>
-    );
-  }
 
   const status = profile?.account_status ?? 'Pending verification';
 

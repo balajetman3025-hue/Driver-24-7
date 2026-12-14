@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Upload, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { SupabaseSetupCard } from '../components/SupabaseSetupCard';
 import type { VehicleType } from '../types/driver';
 
 const VEHICLE_OPTIONS: VehicleType[] = [
@@ -15,7 +14,7 @@ const VEHICLE_OPTIONS: VehicleType[] = [
 ];
 
 export const RegisterPage: React.FC = () => {
-  const { configured, registerDriver, sendMobileOtp, verifyMobileOtp } = useAuth();
+  const { registerDriver, sendMobileOtp, verifyMobileOtp } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -73,10 +72,6 @@ export const RegisterPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!configured) {
-      showToast('Supabase Required', 'Connect your Zaplocal Supabase project below before registering.', 'warning');
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -129,8 +124,6 @@ export const RegisterPage: React.FC = () => {
             Already registered? Sign In
           </Link>
         </div>
-
-        {!configured && <SupabaseSetupCard compact />}
 
         <div className="rounded-2xl bg-white dark:bg-[#171426] border border-[#E8E5F3] dark:border-[#2A2442] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E8E5F3] dark:border-[#2A2442]">
@@ -373,7 +366,6 @@ export const RegisterPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleSendOtp()}
-                        disabled={!configured}
                         className="min-h-[40px] rounded-xl border border-purple-300 dark:border-purple-800 px-3.5 text-xs font-semibold text-purple-800 dark:text-purple-200 cursor-pointer disabled:opacity-50"
                       >
                         {otpSent ? 'Resend SMS OTP' : 'Send SMS OTP'}
@@ -428,7 +420,7 @@ export const RegisterPage: React.FC = () => {
               ) : (
                 <button
                   type="submit"
-                  disabled={submitting || !configured}
+                  disabled={submitting}
                   className="min-h-[44px] rounded-xl bg-purple-700 hover:bg-purple-800 px-6 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
                 >
                   {submitting ? 'Submitting...' : 'Complete Registration'}

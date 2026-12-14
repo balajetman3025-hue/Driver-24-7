@@ -372,7 +372,7 @@ export const LandingPage: React.FC = () => {
             <a href="https://zaplocalowner.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-purple-700">
               Owner Portal <ExternalLink className="h-3 w-3" />
             </a>
-            <Link to="/settings" className="hover:text-purple-700">Supabase Setup</Link>
+            <Link to="/settings" className="hover:text-purple-700">Settings</Link>
             <Link to="/login" className="hover:text-purple-700">Driver Sign In</Link>
           </div>
         </div>

@@ -3,7 +3,6 @@ import { Moon, BellRing, LocateFixed, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useDriverData } from '../context/DriverDataContext';
-import { SupabaseSetupCard } from '../components/SupabaseSetupCard';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 
 export const SettingsPage: React.FC = () => {
@@ -102,8 +101,6 @@ export const SettingsPage: React.FC = () => {
           <PWAInstallButton variant="compact" />
         </div>
       </div>
-
-      <SupabaseSetupCard />
 
       {user && (
         <div className="flex justify-end">

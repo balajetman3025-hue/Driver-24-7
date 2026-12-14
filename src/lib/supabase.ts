@@ -143,6 +143,18 @@ export async function inspectSupabaseSchema(): Promise<SchemaInspectionResult> {
     });
 
     if (!response.ok) {
+      const authSettings = await fetch(`${url}/auth/v1/settings`, {
+        headers: { apikey: anonKey },
+      });
+      if (authSettings.ok) {
+        return {
+          connected: true,
+          projectUrl: url,
+          existingTables: [],
+          ecosystemTablesPresent: {},
+          driverTablesPresent: {},
+        };
+      }
       return {
         connected: false,
         projectUrl: url,

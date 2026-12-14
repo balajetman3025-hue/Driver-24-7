@@ -15,13 +15,12 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useDriverData } from '../context/DriverDataContext';
 import { useToast } from '../context/ToastContext';
-import { SupabaseSetupCard } from '../components/SupabaseSetupCard';
 import { SkeletonCard } from '../components/SkeletonCard';
 import { StatusIndicator } from '../components/StatusIndicator';
 import type { PreferredHourWindow } from '../types/driver';
 
 export const DashboardPage: React.FC = () => {
-  const { configured, user, profile } = useAuth();
+  const { user, profile } = useAuth();
   const {
     loadingData,
     availability,
@@ -116,14 +115,6 @@ export const DashboardPage: React.FC = () => {
       setSavingShift(false);
     }
   };
-
-  if (!configured) {
-    return (
-      <div className="space-y-6">
-        <SupabaseSetupCard />
-      </div>
-    );
-  }
 
   if (!user) {
     return (

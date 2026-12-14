@@ -5,11 +5,10 @@ import { useAuth } from '../context/AuthContext';
 import { useDriverData } from '../context/DriverDataContext';
 import { useToast } from '../context/ToastContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { SupabaseSetupCard } from '../components/SupabaseSetupCard';
 import type { DeliveryAssignment } from '../types/driver';
 
 export const OrdersPage: React.FC = () => {
-  const { configured, profile } = useAuth();
+  const { profile } = useAuth();
   const { availableOrders, activeAssignment, acceptOrder, rejectOrder, refreshAllData } = useDriverData();
   const { showToast } = useToast();
   const navigate = useNavigate();
@@ -51,10 +50,6 @@ export const OrdersPage: React.FC = () => {
       setProcessing(false);
     }
   };
-
-  if (!configured) {
-    return <SupabaseSetupCard />;
-  }
 
   return (
     <div className="space-y-6">
