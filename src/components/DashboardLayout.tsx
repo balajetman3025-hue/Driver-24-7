@@ -300,7 +300,7 @@ export const DashboardLayout: React.FC = () => {
       {/* Mobile Bottom Navigation (5 Tabs: Home, Orders, Earnings, Support, Profile) */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 pb-safe bg-white/95 dark:bg-[#141122]/95 backdrop-blur-md border-t border-[#E8E5F3] dark:border-[#2A2442] grid grid-cols-5 items-center"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 min-h-16 py-1 pb-safe bg-white/95 dark:bg-[#141122]/95 backdrop-blur-md border-t border-[#E8E5F3] dark:border-[#2A2442] grid grid-cols-5 items-center"
       >
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
