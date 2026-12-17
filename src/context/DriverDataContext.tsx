@@ -436,7 +436,7 @@ export const DriverDataProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         const client = getSupabaseClient();
         if (client && user?.id && now - lastGpsUploadRef.current > 10000) {
           lastGpsUploadRef.current = now;
-          await client.from('driver_locations').insert({
+          await client.from('driver_gps_logs').insert({
             driver_id: user.id,
             assignment_id: activeAssignment?.id ?? null,
             latitude: point.latitude,

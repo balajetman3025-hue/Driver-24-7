@@ -16,7 +16,7 @@ export const DRIVER_PORTAL_TABLES = [
   'driver_profiles',
   'driver_documents',
   'driver_availability',
-  'driver_locations',
+  'driver_gps_logs',
   'delivery_assignments',
   'delivery_events',
   'driver_incentive_rules',

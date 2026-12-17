@@ -105,9 +105,9 @@ CREATE TRIGGER trg_driver_availability_updated_at
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- ----------------------------------------------------------------------------
--- 4. DRIVER LOCATIONS (Active shift GPS telemetry only)
+-- 4. DRIVER GPS LOGS (Active shift GPS telemetry only)
 -- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS public.driver_locations (
+CREATE TABLE IF NOT EXISTS public.driver_gps_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   driver_id UUID NOT NULL REFERENCES public.driver_profiles(id) ON DELETE CASCADE,
   assignment_id UUID,
@@ -119,8 +119,8 @@ CREATE TABLE IF NOT EXISTS public.driver_locations (
   recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS idx_driver_locations_driver_time
-  ON public.driver_locations (driver_id, recorded_at DESC);
+CREATE INDEX IF NOT EXISTS idx_driver_gps_logs_driver_time
+  ON public.driver_gps_logs (driver_id, recorded_at DESC);
 
 -- ----------------------------------------------------------------------------
 -- 5. DELIVERY ASSIGNMENTS (Atomic Order Locking & Synchronization)
@@ -352,7 +352,8 @@ END $$;
 -- ----------------------------------------------------------------------------
 -- 13. OWNER-SAFE VIEW (Never exposes licences, bank accounts, or private docs)
 -- ----------------------------------------------------------------------------
-CREATE OR REPLACE VIEW public.owner_available_drivers_view AS
+CREATE OR REPLACE VIEW public.owner_available_drivers_view
+WITH (security_invoker = true) AS
 SELECT
   dp.id AS driver_id,
   dp.full_name,
@@ -422,7 +423,7 @@ BEGIN
 
   -- Sync back to existing orders table if present
   IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='orders') THEN
-    EXECUTE 'UPDATE public.orders SET assigned_driver_id = $1, delivery_status = $2 WHERE id = $3'
+    EXECUTE 'UPDATE public.orders SET assigned_driver_id = $1, delivery_status = $2 WHERE id = $3::text'
       USING v_driver_id, 'assigned', v_assignment.order_id;
   END IF;
 
@@ -490,7 +491,7 @@ BEGIN
   RETURNING * INTO v_assignment;
 
   IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='orders') THEN
-    EXECUTE 'UPDATE public.orders SET delivery_status = $1 WHERE id = $2'
+    EXECUTE 'UPDATE public.orders SET delivery_status = $1 WHERE id = $2::text'
       USING p_next_status, v_assignment.order_id;
   END IF;
 
@@ -528,7 +529,7 @@ $$;
 ALTER TABLE public.driver_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.driver_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.driver_availability ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.driver_locations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.driver_gps_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.delivery_assignments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.delivery_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.driver_incentive_rules ENABLE ROW LEVEL SECURITY;
@@ -574,12 +575,12 @@ CREATE POLICY "Drivers manage own availability" ON public.driver_availability
   FOR ALL USING (auth.uid() = driver_id OR public.is_zaplocal_admin())
   WITH CHECK (auth.uid() = driver_id OR public.is_zaplocal_admin());
 
--- driver_locations: drivers insert own locations; drivers & admins read
-CREATE POLICY "Drivers log own GPS locations" ON public.driver_locations
-  FOR INSERT WITH CHECK (auth.uid() = driver_id);
+-- driver_gps_logs: drivers insert own locations; drivers & admins read
+CREATE POLICY "Drivers log own GPS locations" ON public.driver_gps_logs
+  FOR INSERT TO authenticated WITH CHECK ((select auth.uid()) = driver_id);
 
-CREATE POLICY "Drivers read own GPS history" ON public.driver_locations
-  FOR SELECT USING (auth.uid() = driver_id OR public.is_zaplocal_admin());
+CREATE POLICY "Drivers read own GPS history" ON public.driver_gps_logs
+  FOR SELECT TO authenticated USING ((select auth.uid()) = driver_id OR public.is_zaplocal_admin());
 
 -- delivery_assignments: approved drivers can view open pending offers OR their own assigned deliveries
 CREATE POLICY "Drivers read open offers or own assignments" ON public.delivery_assignments
